@@ -1,0 +1,298 @@
+/* =========================================================
+   style.css — Apparence de la page de démo des agents IA
+   (contenu déplacé depuis la balise <style> de index.html)
+   ========================================================= */
+
+/* ---------- Couleurs du thème (variables réutilisées partout) ---------- */
+:root {
+  --bg: #0d0f0d;
+  --surface: #161916;
+  --border: #2a2f2a;
+  --text: #d9f2d9;
+  --text-dim: #7a9c7a;
+  --accent: #3ecf6e;
+  --accent-dim: #1f6b3a;
+  --erreur: #e24b4a;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family:
+    -apple-system,
+    Segoe UI,
+    Arial,
+    sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  margin: 0;
+  padding: 0;
+}
+
+h1 {
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--accent);
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 24px 16px 8px;
+}
+
+/* Classe utilitaire : cache un élément.
+   "!important" est nécessaire car certains éléments ont déjà
+   un "display" défini par leur id (ex : #cleTicket). */
+.cache {
+  display: none !important;
+}
+
+/* ---------- Zone des messages ----------
+   column-reverse : le DERNIER élément ajouté avec prepend()
+   (donc le premier dans le HTML) s'affiche EN BAS, comme dans un chat. */
+#resultats {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 0 16px 220px; /* espace pour ne pas passer sous la zone de saisie fixe */
+  display: flex;
+  flex-direction: column-reverse;
+}
+
+/* ---------- Zone de saisie fixée en bas de l'écran ---------- */
+#zoneSaisie {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: var(--bg);
+  border-top: 1px solid var(--border);
+  padding: 14px 16px;
+}
+#zoneSaisie > * {
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+#ligneInput {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 8px;
+}
+#ligneInput:focus-within {
+  border-color: var(--accent-dim);
+}
+
+/* Bouton "+" pour joindre un fichier */
+#plusBtn {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text);
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  font-size: 18px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+#plusBtn:hover {
+  border-color: var(--accent-dim);
+}
+
+/* Champ fichier caché : on l'ouvre via le bouton "+" (ancien style="display: none") */
+#fichierInput {
+  display: none;
+}
+
+textarea {
+  flex: 1;
+  background: transparent;
+  border: none;
+  color: var(--text);
+  font-size: 14px;
+  resize: none;
+  padding: 8px 4px;
+  max-height: 120px;
+}
+textarea:focus {
+  outline: none;
+}
+
+/* ---------- Menu de choix du mode ---------- */
+#modeBar {
+  position: relative;
+  flex-shrink: 0;
+}
+#modeButton {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 8px 10px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+#modeButton:hover {
+  border-color: var(--accent-dim);
+}
+#modeMenu {
+  display: none;
+  position: absolute;
+  bottom: 100%;
+  right: 0;
+  width: 220px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  margin-bottom: 8px;
+  overflow: hidden;
+  z-index: 10;
+}
+#modeMenu.open {
+  display: block;
+}
+.mode-option {
+  padding: 10px 14px;
+  cursor: pointer;
+  font-size: 13px;
+}
+.mode-option:hover {
+  background: var(--accent-dim);
+}
+.mode-option .desc {
+  color: var(--text-dim);
+  font-size: 11px;
+}
+
+/* ---------- Bouton Envoyer ---------- */
+button#sendBtn {
+  background: var(--accent);
+  color: #052b0f;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  flex-shrink: 0;
+}
+button#sendBtn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ---------- Choix de l'agent, clé Jira, nom du fichier ---------- */
+select#agentSelect {
+  width: auto;
+  background: transparent;
+  color: var(--text-dim);
+  border: none;
+  font-size: 12px;
+  margin-top: 6px;
+  padding: 2px;
+}
+
+/* Champ "clé du ticket" (ancien attribut style="..." du HTML).
+   Il est caché au départ grâce à la classe "cache" dans index.html. */
+#cleTicket {
+  display: block;
+  width: 100%;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px;
+  margin-top: 6px;
+  font-size: 13px;
+}
+
+#fichierNom {
+  font-size: 11px;
+  color: var(--text-dim);
+  margin-left: 8px;
+}
+
+/* ---------- Mise en forme du Markdown dans les réponses ---------- */
+.message pre {
+  background: #0d1a0d;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 12px;
+  overflow-x: auto;
+  margin: 8px 0;
+}
+.message code {
+  font-family: Consolas, monospace;
+  font-size: 13px;
+  color: #7effa0;
+}
+.message pre code {
+  background: none;
+  padding: 0;
+}
+.message p {
+  margin: 6px 0;
+}
+.message h3 {
+  color: var(--accent);
+  margin: 10px 0 4px;
+}
+.message strong {
+  color: var(--accent);
+}
+.message ol,
+.message ul {
+  padding-left: 20px;
+  margin: 6px 0;
+}
+
+/* ---------- Bulles de messages ---------- */
+.message {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px 14px;
+  margin-top: 12px;
+}
+.message.gemini {
+  border-left: 3px solid var(--accent);
+}
+.message.llama {
+  border-left: 3px solid #d99b3e;
+}
+
+/* Message d'erreur (ancien div.style.borderLeftColor dans le JavaScript) */
+.message.erreur {
+  border-left-color: var(--erreur);
+}
+
+/* Bulle de l'utilisateur : à droite, comme dans ChatGPT */
+.message.utilisateur {
+  align-self: flex-end; /* colle la bulle à droite dans #resultats */
+  max-width: 80%;
+  background: var(--accent-dim);
+  border-color: var(--accent-dim);
+  border-radius: 16px;
+  white-space: pre-wrap; /* garde les retours à la ligne (Shift + Entrée) */
+  word-wrap: break-word;
+  font-size: 14px;
+}
+
+.agent-label {
+  font-size: 12px;
+  color: var(--text-dim);
+  margin-bottom: 4px;
+}
+.meta {
+  font-size: 11px;
+  color: var(--text-dim);
+  margin-top: 6px;
+  font-family: monospace;
+}

@@ -45,7 +45,7 @@ ai-agent/
 ├── agents/                agent_gemini, agent_llama, agent_jira, dialogue
 ├── rag/                   Moteur RAG (ChromaDB) + documents
 ├── utils/                 Client d'agents, calcul de coût, client MCP
-├── static/                Interface (index.html)
+├── static/                Interface (index.html + css/style.css + js/app.js)
 ├── run_ticket.ps1         Script client (pipeline MCP/Jira)
 ├── video-scripts/         Scripts des vidéos de démonstration
 ├── context_projet.md      Fiche technique détaillée
