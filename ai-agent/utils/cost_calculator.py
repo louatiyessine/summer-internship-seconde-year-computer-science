@@ -1,3 +1,10 @@
+# Tarifs en dollars par million de tokens.
+# Gemini 2.5 Flash : page officielle de tarification de l'API Gemini (Google AI for Developers),
+# tarif payant publié à l'été 2025 (période du stage). Les tokens de réflexion sont facturés
+# au prix de sortie.
+# Llama 3.2 local : exécuté avec Ollama sur la machine, aucun coût par token.
+# Llama 3.2 "si API payante" : ESTIMATION indicative (pas un tarif officiel de Meta),
+# pour illustrer le coût d'un fournisseur cloud.
 TARIFS = {
     "gemini-2.5-flash": {
         "prix_entree_par_million": 0.30,
@@ -93,4 +100,4 @@ if __name__ == "__main__":
     print("Coût réel : $", rapport["agent_2_llama"]["cout_reel_usd"])
     print("Coût si API payante équivalente : $", rapport["agent_2_llama"]["cout_si_api_payante_usd"])
     print()
-    print("Écart de coût (Gemini vs Llama simulé) : $", rapport["ecart_cout_usd"])
+    print("Écart de coût (Gemini vs Llama simulé) : $", rapport["ecart_cout_usd"])

@@ -19,10 +19,19 @@ def appeler_agent_interne(agent_cible, question):
         cle = AGENT2_API_KEY
     else:
         raise ValueError(f"Agent inconnu : {agent_cible}")
-
-    reponse = requests.post(
-        url,
+    
+    try:
+        reponse = requests.post(
+        url,    
         json={"question": question},
-        headers={"X-API-Key": cle}
+        headers={"X-API-Key": cle},
+        timeout=120,
     )
-    return reponse.json()
+        reponse.raise_for_status()
+        return reponse.json()
+    except requests.exceptions.Timeout:
+        return {"reponse": f"L'agent {agent_cible} n'a pas répondu à temps.",
+            "tokens_entree": 0, "tokens_sortie": 0, "tokens_total": 0}
+    except requests.exceptions.RequestException as erreur:
+        return {"reponse": f"Erreur lors de l'appel à l'agent {agent_cible} : {erreur}",
+            "tokens_entree": 0, "tokens_sortie": 0, "tokens_total": 0}

@@ -5,7 +5,9 @@ def repondre_sans_rag(question):
     try:
         reponse = ollama.chat(
             model=MODEL_NAME,
-            messages=[{"role": "user", "content": question}]
+            messages=[{"role": "user", "content": question}],
+            keep_alive="1h",
+            
         )
     except Exception as erreur:
         print(f"[agent_llama] Erreur Ollama : {erreur}")
@@ -34,4 +36,4 @@ if __name__ == "__main__":
     print("\n--- Statistiques tokens ---")
     print("Tokens entrée :", resultat["tokens_entree"])
     print("Tokens sortie :", resultat["tokens_sortie"])
-    print("Tokens total :", resultat["tokens_total"])
+    print("Tokens total :", resultat["tokens_total"])

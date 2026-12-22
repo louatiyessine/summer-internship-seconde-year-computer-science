@@ -190,6 +190,7 @@ async def _run_mcp_core(user_message: str, agent: str = "gemini") -> dict:
                         print(f"mcp-atlassian : {len(atlassian_tools)} outils")
                     except Exception as e:
                         print(f"mcp-atlassian non disponible : {e}")
+                        atlassian_session = None
 
                     all_tools = jira_tools + fs_tools + atlassian_tools
                     actions = []
@@ -210,27 +211,26 @@ async def _run_mcp_core(user_message: str, agent: str = "gemini") -> dict:
                                 if tool_name.startswith("jira__"):
                                     result = await jira_session.call_tool(
                                         tool_name.replace("jira__", ""), tool_args)
+                                    result_text = result.content[0].text
                                 elif tool_name.startswith("fs__"):
                                     result = await fs_session.call_tool(
                                         tool_name.replace("fs__", ""), tool_args)
-                                elif tool_name.startswith("atlassian__"):
-                                    if not atlassian_session:
-                                        result_text = "mcp-atlassian non disponible."
-                                        continue
+                                    result_text = result.content[0].text
+                                elif tool_name.startswith("atlassian__") and atlassian_session:
                                     result = await atlassian_session.call_tool(
                                         tool_name.replace("atlassian__", ""), tool_args)
+                                    result_text = result.content[0].text
+                                elif tool_name.startswith("atlassian__"):
+                                    result_text = "mcp-atlassian non disponible. Utilise un outil jira__ à la place."
                                 else:
-                                    result_text = f"Outil inconnu : {tool_name}"
-                                    continue
-
-                                result_text = result.content[0].text
+                                    result_text = f"Outil inconnu : {tool_name}. Choisis un outil de la liste."
 
                             except Exception as e:
                                 result_text = f"Erreur {tool_name} : {str(e)}"
 
                             actions.append({"tool": tool_name,
-                                          "args": tool_args,
-                                          "result": result_text})
+                                            "args": tool_args,
+                                            "result": result_text})
                             messages.append({
                                 "role": "assistant",
                                 "content": f"J'ai utilisé '{tool_name}'. Résultat : {result_text}"
@@ -340,4 +340,4 @@ def query_via_mcp_structured(user_message: str, agent: str = "gemini") -> dict:
             loop.close()
     except Exception as e:
         traceback.print_exc()
-        raise RuntimeError(f"Erreur MCP structuré : {str(e)}")
+        raise RuntimeError(f"Erreur MCP structuré : {str(e)}")

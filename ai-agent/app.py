@@ -3,7 +3,7 @@ import sys
 from werkzeug.utils import secure_filename
 from rag.rag_engine import ajouter_document
 from flask import Flask, request, jsonify, send_from_directory
-from flask_cors import CORS
+from flask_cors import CORS  # type: ignore[reportMissingModuleSource]
 from agents.agent_jira import traiter_ticket, lire_ticket, construire_prompt
 sys.path.append(os.path.dirname(__file__))
 from utils.agent_client import appeler_agent_interne
@@ -245,10 +245,10 @@ def mcp_plan():
 @app.route("/api/mcp/execute", methods=["POST"])
 def mcp_execute():
     """
-    Étape 2 : exécute le plan si l'utilisateur a approuvé.
+    Étape 2 : exécute le plan validé si l'utilisateur a approuvé.
     """
-    data = request.get_json()
-    confirmation = data.get("confirmation", "n")
+    data = request.get_json(silent=True) or {}
+    confirmation = str(data.get("confirmation", "n"))
 
     if confirmation.lower() != "y":
         plan_en_attente.clear()
@@ -260,10 +260,18 @@ def mcp_execute():
     try:
         question = plan_en_attente["question"]
         agent = plan_en_attente["agent"]
-        reponse = query_via_mcp(question, agent=agent)
+        plan = plan_en_attente["plan"]
+
+        question_avec_plan = (
+            f"{question}\n\n"
+            f"Plan validé par l'utilisateur (suis ces étapes dans l'ordre, "
+            f"sans ajouter d'autres actions) :\n{plan}"
+        )
+
+        reponse = query_via_mcp(question_avec_plan, agent=agent)
         plan_en_attente.clear()
         return jsonify({"reponse": reponse})
     except Exception as e:
         return jsonify({"erreur": str(e)}), 500
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", debug=True, port=5000)
+    app.run(host="0.0.0.0", debug=True, port=5000)

@@ -12,8 +12,33 @@ client = genai.Client(api_key=os.getenv("GOOGLE_API_KEY"))
 MODEL_NAME = "gemini-2.5-flash"
 
 
+def _message_erreur_gemini(erreur):
+    """Traduit l'erreur technique de Gemini en message clair pour l'utilisateur."""
+    texte = str(erreur)
+    if "API_KEY_INVALID" in texte or "API key" in texte or "401" in texte or "403" in texte or "PERMISSION_DENIED" in texte:
+        return "Clé API Google invalide ou expirée. Vérifiez GOOGLE_API_KEY dans le fichier .env."
+    if "429" in texte or "RESOURCE_EXHAUSTED" in texte:
+        return "Quota Gemini dépassé. Réessayez plus tard ou utilisez l'agent Llama."
+    if "503" in texte or "UNAVAILABLE" in texte or "overloaded" in texte:
+        return "Le service Gemini est temporairement surchargé. Merci de réessayer dans quelques secondes."
+    return f"Erreur Gemini : {texte}"
+
+
 def repondre_avec_rag(question):
-    contexte = rechercher_contexte(question, k=3)
+    reponse_vide = {
+        "reponse": "",
+        "tokens_entree": 0,
+        "tokens_sortie": 0,
+        "tokens_reflexion": 0,
+        "tokens_total": 0,
+    }
+
+    try:
+        contexte = rechercher_contexte(question, k=3)
+    except Exception as erreur:
+        print(f"[agent_gemini] Erreur RAG : {erreur}")
+        reponse_vide["reponse"] = "Recherche dans les documents impossible. " + _message_erreur_gemini(erreur)
+        return reponse_vide
 
     prompt = f"""Tu es un assistant utile. Voici un contexte qui peut t'aider si la question s'y rapporte :
 
@@ -34,22 +59,17 @@ RÉPONSE :"""
         )
     except Exception as erreur:
         print(f"[agent_gemini] Erreur Gemini : {erreur}")
-        return {
-            "reponse": "Le service Gemini est temporairement surchargé. Merci de réessayer dans quelques secondes.",
-            "tokens_entree": 0,
-            "tokens_sortie": 0,
-            "tokens_reflexion": 0,
-            "tokens_total": 0,
-        }
+        reponse_vide["reponse"] = _message_erreur_gemini(erreur)
+        return reponse_vide
 
     usage = reponse.usage_metadata
 
     return {
         "reponse": reponse.text,
-        "tokens_entree": usage.prompt_token_count,
+        "tokens_entree": usage.prompt_token_count or 0,
         "tokens_sortie": usage.candidates_token_count or 0,
         "tokens_reflexion": usage.thoughts_token_count or 0,
-        "tokens_total": usage.total_token_count,
+        "tokens_total": usage.total_token_count or 0,
     }
 
 if __name__ == "__main__":
@@ -62,4 +82,4 @@ if __name__ == "__main__":
     print("Tokens entrée :", resultat["tokens_entree"])
     print("Tokens sortie :", resultat["tokens_sortie"])
     print("Tokens réflexion (thinking) :", resultat["tokens_reflexion"])
-    print("Tokens total :", resultat["tokens_total"])
+    print("Tokens total :", resultat["tokens_total"])

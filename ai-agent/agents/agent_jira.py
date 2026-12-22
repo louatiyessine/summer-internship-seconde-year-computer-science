@@ -16,7 +16,8 @@ def lire_ticket(cle_ticket):
     reponse = requests.get(
         url,
         auth=HTTPBasicAuth(JIRA_EMAIL, JIRA_API_TOKEN),
-        headers={"Accept": "application/json"}
+        headers={"Accept": "application/json"},
+        timeout=15,
     )
 
     if reponse.status_code != 200:
@@ -146,7 +147,8 @@ def envoyer_a_agent(prompt, agent_cible="gemini", base_url="http://127.0.0.1:500
     reponse = requests.post(
         url,
         json={"question": prompt},
-        headers={"X-API-Key": cle_api}
+        headers={"X-API-Key": cle_api},
+        timeout=120,
     )
 
     if reponse.status_code != 200:
@@ -178,4 +180,4 @@ if __name__ == "__main__":
     print("=== RÉPONSE DE L'AGENT ===")
     print(resultat["reponse_agent"])
     print()
-    print("Tokens utilisés :", resultat["tokens_total"])
+    print("Tokens utilisés :", resultat["tokens_total"])
