@@ -100,4 +100,4 @@ if __name__ == "__main__":
     print("Coût réel : $", rapport["agent_2_llama"]["cout_reel_usd"])
     print("Coût si API payante équivalente : $", rapport["agent_2_llama"]["cout_si_api_payante_usd"])
     print()
-    print("Écart de coût (Gemini vs Llama simulé) : $", rapport["ecart_cout_usd"])
+    print("Écart de coût (Gemini vs Llama simulé) : $", rapport["ecart_cout_usd"])

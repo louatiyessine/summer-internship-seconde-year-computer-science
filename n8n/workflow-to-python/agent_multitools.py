@@ -24,7 +24,7 @@ def meteo(ville:str) -> str:
     url="https://api.openweathermap.org/data/2.5/weather"
     params = {
         "q": ville,
-        "appid": "aaa721629619b4371003eb3753489257",
+        "appid": "VOTRE_CLE_OPENWEATHERMAP",
         "units": "metric",
         "lang": "fr"
     }

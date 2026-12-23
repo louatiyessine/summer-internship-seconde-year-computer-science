@@ -104,30 +104,43 @@ Si tu as terminé :
 async def _ask_llm(messages: list, tools: list, agent: str) -> dict:
     """
     Envoie le prompt au LLM choisi.
-    Si Gemini retourne 429 (quota dépassé),
-    bascule automatiquement sur Llama.
+    - Gemini surchargé (503) : on réessaie après 2, 4 puis 8 secondes.
+    - Quota Gemini dépassé (429) : on bascule sur Llama.
     """
     prompt = _build_prompt(messages, tools)
 
     if agent == "gemini":
-        try:
-            from google import genai
-            client = genai.Client(api_key=os.getenv("GOOGLE_API_KEY"))
-            response = client.models.generate_content(
-                model="gemini-2.5-flash",
-                contents=prompt,
-                config={"temperature": 0.1}
-            )
-            raw = response.text.strip()
-            return _parse_llm_response(raw, raw)
+        from google import genai
+        client = genai.Client(api_key=os.getenv("GOOGLE_API_KEY"))
 
-        except Exception as e:
-            # Si quota dépassé → bascule sur Llama automatiquement
-            if "429" in str(e) or "RESOURCE_EXHAUSTED" in str(e):
-                print("Quota Gemini dépassé — bascule automatique sur Llama...")
-                agent = "llama"
-            else:
-                raise e
+        for essai in range(1, 5):
+            try:
+                response = client.models.generate_content(
+                    model="gemini-2.5-flash",
+                    contents=prompt,
+                    config={"temperature": 0.1}
+                )
+                raw = response.text.strip()
+                return _parse_llm_response(raw, raw)
+
+            except Exception as e:
+                message = str(e)
+
+                if "429" in message or "RESOURCE_EXHAUSTED" in message:
+                    print("Quota Gemini dépassé — bascule automatique sur Llama...")
+                    break
+
+                if "503" in message or "UNAVAILABLE" in message:
+                    if essai == 4:
+                        raise RuntimeError(
+                            "Gemini est surchargé pour le moment. Réessaie dans une minute."
+                        )
+                    attente = 2 ** essai
+                    print(f"Gemini surchargé — nouvel essai dans {attente} s")
+                    await asyncio.sleep(attente)
+                    continue
+
+                raise
 
     # Llama — local, gratuit, sans limite
     import requests
@@ -142,6 +155,13 @@ async def _ask_llm(messages: list, tools: list, agent: str) -> dict:
 
     except Exception as e:
         raise RuntimeError(f"Llama aussi indisponible : {str(e)}")
+
+
+def _message_erreur(e: BaseException) -> str:
+    """Ouvre les ExceptionGroup de MCP pour retrouver la vraie erreur."""
+    while isinstance(e, BaseExceptionGroup):
+        e = e.exceptions[0]
+    return str(e)
 
 
 async def _run_mcp_core(user_message: str, agent: str = "gemini") -> dict:
@@ -308,7 +328,7 @@ def query_via_mcp(user_message: str, agent: str = "gemini") -> str:
             loop.close()
     except Exception as e:
         traceback.print_exc()
-        raise RuntimeError(f"Erreur MCP client : {str(e)}")
+        raise RuntimeError(f"Erreur MCP structuré : {_message_erreur(e)}")
 
 
 def query_via_mcp_plan(user_message: str, agent: str = "gemini") -> str:
@@ -322,7 +342,7 @@ def query_via_mcp_plan(user_message: str, agent: str = "gemini") -> str:
             loop.close()
     except Exception as e:
         traceback.print_exc()
-        raise RuntimeError(f"Erreur MCP plan : {str(e)}")
+        raise RuntimeError(f"Erreur MCP structuré : {_message_erreur(e)}")
 
 
 def query_via_mcp_structured(user_message: str, agent: str = "gemini") -> dict:
@@ -340,4 +360,4 @@ def query_via_mcp_structured(user_message: str, agent: str = "gemini") -> dict:
             loop.close()
     except Exception as e:
         traceback.print_exc()
-        raise RuntimeError(f"Erreur MCP structuré : {str(e)}")
+        raise RuntimeError(f"Erreur MCP structuré : {_message_erreur(e)}")

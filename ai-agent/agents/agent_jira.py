@@ -180,4 +180,4 @@ if __name__ == "__main__":
     print("=== RÉPONSE DE L'AGENT ===")
     print(resultat["reponse_agent"])
     print()
-    print("Tokens utilisés :", resultat["tokens_total"])
+    print("Tokens utilisés :", resultat["tokens_total"])

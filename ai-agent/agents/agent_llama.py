@@ -36,4 +36,4 @@ if __name__ == "__main__":
     print("\n--- Statistiques tokens ---")
     print("Tokens entrée :", resultat["tokens_entree"])
     print("Tokens sortie :", resultat["tokens_sortie"])
-    print("Tokens total :", resultat["tokens_total"])
+    print("Tokens total :", resultat["tokens_total"])

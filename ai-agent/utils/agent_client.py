@@ -34,4 +34,4 @@ def appeler_agent_interne(agent_cible, question):
             "tokens_entree": 0, "tokens_sortie": 0, "tokens_total": 0}
     except requests.exceptions.RequestException as erreur:
         return {"reponse": f"Erreur lors de l'appel à l'agent {agent_cible} : {erreur}",
-            "tokens_entree": 0, "tokens_sortie": 0, "tokens_total": 0}
+            "tokens_entree": 0, "tokens_sortie": 0, "tokens_total": 0}

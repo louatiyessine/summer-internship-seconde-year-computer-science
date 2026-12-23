@@ -17,7 +17,10 @@
     },
     {
       "parameters": {
-        "options": {}
+        "options": {
+          "systemMessage": "Tu es un assistant qui répond en français.\nUtilise un outil seulement si c'est nécessaire.\nAppelle chaque outil une seule fois pour la même question.\nDès que tu as le résultat d'un outil, écris la réponse finale et arrête-toi.",
+          "maxIterations": 5
+        }
       },
       "type": "@n8n/n8n-nodes-langchain.agent",
       "typeVersion": 3.1,
@@ -31,7 +34,9 @@
     {
       "parameters": {
         "model": "qwen3:4b",
-        "options": {}
+        "options": {
+          "temperature": 0
+        }
       },
       "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
       "typeVersion": 1,
@@ -61,7 +66,7 @@
     },
     {
       "parameters": {
-        "toolDescription": "Makes an HTTP requeDonne la météo actuelle d'une ville (température, description). Prend le nom d'une ville.st and returns the response data",
+        "toolDescription": "Donne la météo actuelle d'une ville (température, description). Prend le nom d'une ville.",
         "url": "https://api.openweathermap.org/data/2.5/weather",
         "sendQuery": true,
         "queryParameters": {
@@ -72,7 +77,7 @@
             },
             {
               "name": "appid",
-              "value": "aaa721629619b4371003eb3753489257"
+              "value": "VOTRE_CLE_OPENWEATHERMAP"
             },
             {
               "name": "units",
@@ -212,7 +217,11 @@
     },
     {
       "parameters": {
-        "endpointUrl": "http://localhost:3001/mcp",
+        "endpointUrl": "http://127.0.0.1:3001/mcp",
+        "include": "selected",
+        "includeTools": [
+          "get-sum"
+        ],
         "options": {}
       },
       "type": "@n8n/n8n-nodes-langchain.mcpClientTool",
@@ -227,6 +236,12 @@
     {
       "parameters": {
         "endpointUrl": "http://127.0.0.1:8000/mcp",
+        "include": "except",
+        "excludeTools": [
+          "move_file",
+          "delete_file",
+          "delete_directory"
+        ],
         "options": {}
       },
       "type": "@n8n/n8n-nodes-langchain.mcpClientTool",
@@ -380,10 +395,9 @@
     "binaryMode": "separate",
     "availableInMCP": false
   },
-  "versionId": "e85600bb-7c4c-43b0-ba19-f2347e25e906",
+  "versionId": "f82c4e17-9fad-4460-8a1a-82f51bae86d4",
   "meta": {
-    "templateCredsSetupCompleted": true,
-    "instanceId": "3f03647147013417cb46801f39298bdda66304756f2662f26f0baba600c82311"
+    "templateCredsSetupCompleted": true
   },
   "id": "zwqMQ9FQmdY43oBX",
   "tags": []

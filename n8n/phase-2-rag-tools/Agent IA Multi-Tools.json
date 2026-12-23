@@ -17,7 +17,9 @@
     },
     {
       "parameters": {
-        "options": {}
+        "options": {
+          "systemMessage": "Tu es un assistant qui répond en français.\nTu ne connais pas TechnoSfax ni le Projet Alpha : ces informations sont uniquement dans les documents.\n\nRègles obligatoires :\n1. Pour toute question sur TechnoSfax ou le Projet Alpha, appelle d'abord l'outil recherche_documents.\n2. Pour tout calcul, appelle Addition, Soustraction ou Multiplication, un seul outil à la fois, avec les nombres trouvés.\n3. N'invente jamais un nombre. Si tu ne trouves pas l'information, dis-le."
+        }
       },
       "type": "@n8n/n8n-nodes-langchain.agent",
       "typeVersion": 3.1,
@@ -31,7 +33,9 @@
     {
       "parameters": {
         "model": "qwen3:4b",
-        "options": {}
+        "options": {
+          "temperature": 0
+        }
       },
       "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
       "typeVersion": 1,
@@ -53,8 +57,8 @@
       "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
       "typeVersion": 1.4,
       "position": [
-        224,
-        208
+        144,
+        432
       ],
       "id": "a4c8ee69-4cd3-405c-af26-2dd728980d9f",
       "name": "Simple Memory"
@@ -109,7 +113,7 @@
     },
     {
       "parameters": {
-        "toolDescription": "Makes an HTTP requeDonne la météo actuelle d'une ville (température, description). Prend le nom d'une ville.st and returns the response data",
+        "toolDescription": "Donne la météo actuelle d'une ville (température, description). Prend le nom d'une ville.",
         "url": "https://api.openweathermap.org/data/2.5/weather",
         "sendQuery": true,
         "queryParameters": {
@@ -120,7 +124,7 @@
             },
             {
               "name": "appid",
-              "value": "aaa721629619b4371003eb3753489257"
+              "value": "VOTRE_CLE_OPENWEATHERMAP"
             },
             {
               "name": "units",
@@ -180,8 +184,8 @@
       "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
       "typeVersion": 1.3,
       "position": [
-        1216,
-        -16
+        1328,
+        -48
       ],
       "id": "e1a2aedd-5371-41b1-ac8e-0ff54fc5bae6",
       "name": "Simple Vector Store"
@@ -193,8 +197,8 @@
       "type": "@n8n/n8n-nodes-langchain.embeddingsOllama",
       "typeVersion": 1,
       "position": [
-        1216,
-        192
+        1264,
+        160
       ],
       "id": "b38af6b8-4544-4fb2-b71c-5be56e819624",
       "name": "Embeddings Ollama",
@@ -213,8 +217,8 @@
       "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
       "typeVersion": 1.1,
       "position": [
-        1392,
-        192
+        1504,
+        160
       ],
       "id": "95210cee-8667-4b7a-ad7a-41d65e0c8309",
       "name": "Default Data Loader"
@@ -237,7 +241,7 @@
         208
       ],
       "id": "5c0cc614-a826-4fc1-8f00-56e44e5342bb",
-      "name": "Simple Vector Store1"
+      "name": "recherche_documents"
     },
     {
       "parameters": {
@@ -382,23 +386,23 @@
         ]
       ]
     },
-    "Simple Vector Store1": {
-      "ai_tool": [
+    "Embeddings Ollama1": {
+      "ai_embedding": [
         [
           {
-            "node": "AI Agent",
-            "type": "ai_tool",
+            "node": "recherche_documents",
+            "type": "ai_embedding",
             "index": 0
           }
         ]
       ]
     },
-    "Embeddings Ollama1": {
-      "ai_embedding": [
+    "recherche_documents": {
+      "ai_tool": [
         [
           {
-            "node": "Simple Vector Store1",
-            "type": "ai_embedding",
+            "node": "AI Agent",
+            "type": "ai_tool",
             "index": 0
           }
         ]
@@ -410,10 +414,9 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "1362054d-8579-49de-b46c-9c8fe5ed3841",
+  "versionId": "cb28dba9-9eda-4440-b0bd-4f2a53f65144",
   "meta": {
-    "templateCredsSetupCompleted": true,
-    "instanceId": "3f03647147013417cb46801f39298bdda66304756f2662f26f0baba600c82311"
+    "templateCredsSetupCompleted": true
   },
   "id": "9N6MMGuyDBDMgKRD",
   "tags": []
